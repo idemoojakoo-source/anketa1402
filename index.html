@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anketa</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: url('ruze.jpg') no-repeat center center/cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 350px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    z-index: 1;
+    position: relative;
+}
+
+h1 {
+    color: #c62828;
+    margin-bottom: 10px;
+}
+
+p {
+    font-size: 16px;
+}
+
+img {
+    width: 100%;
+    border-radius: 15px;
+    margin: 15px 0;
+}
+
+.buttons {
+    margin-top: 15px;
+    position: relative;
+    height: 80px;
+}
+
+button {
+    padding: 12px 22px;
+    font-size: 16px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    position: absolute;
+}
+
+.yes {
+    background-color: #e53935;
+    color: white;
+    left: 20%;
+}
+
+.no {
+    background-color: #9e9e9e;
+    color: white;
+    right: 20%;
+}
+
+.message {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #d32f2f;
+}
+
+/* Plutajuća slika po cijelom ekranu sa laganom rotacijom */
+#floatingImage {
+    position: fixed;
+    width: 150px; /* manja slika za mobilne uređaje */
+    height: auto;
+    z-index: 100;
+    border-radius: 15px;
+    transform-origin: center;
+    animation: rotateFloat 4s ease-in-out infinite;
+}
+
+@keyframes rotateFloat {
+    0% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+    100% { transform: rotate(-5deg); }
+}
+
+/* POPUP */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.popup {
+    background: white;
+    padding: 18px;
+    border-radius: 20px;
+    max-width: 320px;
+    width: 90%;
+    text-align: center;
+    animation: pop 0.4s ease;
+}
+
+.popup-message {
+    font-size: 18px;
+    font-weight: bold;
+    color: #d32f2f;
+    margin-bottom: 12px;
+    animation: fadeIn 0.8s ease;
+}
+
+.popup img {
+    width: 100%;
+    border-radius: 15px;
+    animation: fadeIn 1.2s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Plutajuća slika -->
+<img id="floatingImage" src="tvoja_slika.jpg" alt="Plutajuća slika">
+
+<div class="card">
+    <h1>Adna ❤️</h1>
+    <p>Hoćemo li sutra u grad da se volimo? 💕</p>
+
+    <img src="macke.jpg" alt="Zaljubljene mačke" />
+
+    <div class="buttons" id="buttons">
+        <button class="yes" onclick="yesClick()">DA 💖</button>
+        <button class="no" id="noBtn">NE 😅</button>
+    </div>
+
+    <div class="message" id="message"></div>
+</div>
+
+<!-- POPUP -->
+<div class="overlay" id="overlay">
+    <div class="popup">
+        <div class="popup-message" id="popupMessage"></div>
+        <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGF5dG50ZXJsZzVyNDA0dnJ1ZHBtbXE5NXk5bHN4bzYya2xld3F5aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/s6fnVyWTfM2nUKuMVY/giphy.gif" alt="Zagrljaj" />
+    </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("mouseover", moveButton);
+noBtn.addEventListener("touchstart", moveButton);
+
+function moveButton() {
+    const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+    const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+    noBtn.style.position = "fixed";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+// Plutajuća slika
+const floatingImage = document.getElementById("floatingImage");
+let posX = Math.random() * (window.innerWidth - floatingImage.offsetWidth);
+let posY = Math.random() * (window.innerHeight - floatingImage.offsetHeight);
+floatingImage.style.left = posX + "px";
+floatingImage.style.top = posY + "px";
+
+// Brzina po X i Y (sporija za mobilni ekran)
+let velX = (Math.random() * 0.7 + 0.2) * (Math.random() < 0.5 ? 1 : -1);
+let velY = (Math.random() * 0.7 + 0.2) * (Math.random() < 0.5 ? 1 : -1);
+
+function animateFloating() {
+    posX += velX;
+    posY += velY;
+
+    // Ako dodirne ivicu, invertuj smjer (glatko)
+    if(posX + floatingImage.offsetWidth > window.innerWidth || posX < 0) velX *= -1;
+    if(posY + floatingImage.offsetHeight > window.innerHeight || posY < 0) velY *= -1;
+
+    floatingImage.style.left = posX + "px";
+    floatingImage.style.top = posY + "px";
+
+    requestAnimationFrame(animateFloating);
+}
+animateFloating();
+
+function yesClick() {
+    const text = "Znao sam da si me poželjela ružo moja. Vidimo se sutra. ❤️❤️";
+
+    document.getElementById("popupMessage").innerHTML = text;
+    document.getElementById("buttons").style.display = "none";
+    document.getElementById("overlay").style.display = "flex";
+
+    setTimeout(() => {
+        document.getElementById("overlay").style.display = "none";
+        document.getElementById("buttons").style.display = "flex";
+    }, 10000);
+}
+</script>
+
+</body>
+</html>
